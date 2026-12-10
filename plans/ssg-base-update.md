@@ -154,7 +154,10 @@ Each template change, and what this site does with it.
        commit.
 5. [x] Merge ssg-base `18c40d7`: no immutable asset caching (`_headers`, the
        Worker open and locked), its revalidation `hosting` test; checks rerun.
-6. [ ] **Current:** ask before pushing (`master` deploys).
+6. [x] Cameron: "merge it. no pr needed" (2026-12-10). Fast-forwarded
+       `master` to `2cc0ece` and pushed. CI run 48662995804: success. Live at
+       2:31 PM PST (22:31Z): v2.empyreangate.org answers with the new headers
+       (HSTS, COOP, Permissions-Policy, CSP `base-uri`/`object-src`).
 
 ## Findings / gotchas
 
