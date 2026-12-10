@@ -25,12 +25,7 @@
 
 import { FEEDBACK_PATH, handleFeedback, type Store } from "./feedback";
 import { type DurableObjectNamespace, durableStore } from "./feedback-store";
-import {
-  ASSET_CACHE,
-  INDEXABLE,
-  SAFETY_HEADERS,
-  UNLISTED_ROBOTS,
-} from "./headers";
+import { INDEXABLE, SAFETY_HEADERS, UNLISTED_ROBOTS } from "./headers";
 import { type Dataset, VIEW_PATH, type Visit, isPage, record } from "./visits";
 
 /** The subset of the Workers runtime this file uses. */
@@ -426,13 +421,13 @@ async function serve(
   return response;
 }
 
-/** Locked responses stay out of shared caches. */
-function privately(response: Response, path: string): Response {
-  return withHeaders(response, {
-    "cache-control": path.startsWith("/assets/")
-      ? "private, max-age=31536000, immutable"
-      : "private, no-cache",
-  });
+/**
+ * Locked responses stay out of shared caches, and revalidate (with their
+ * ETag): assets too, since an immutable one would pin a missing asset's 404
+ * (see headers.ts).
+ */
+function privately(response: Response): Response {
+  return withHeaders(response, { "cache-control": "private, no-cache" });
 }
 
 /**
@@ -499,14 +494,7 @@ export async function handle(
   if (env.SITE_LOCK !== "on") {
     const who = await cookieOwner(readCookie(request, COOKIE), env);
     const link = await fromLink(request, env, url, who);
-    if (link) return link;
-    const response = await serve(request, env, who);
-    // Hashed file names: an asset never changes, so caches keep it.
-    const immutable: Record<string, string> =
-      path.startsWith("/assets/") && response.ok
-        ? { "cache-control": ASSET_CACHE }
-        : {};
-    return withHeaders(response, immutable);
+    return link ?? withHeaders(await serve(request, env, who));
   }
   if (!env.SITE_PASSWORD) {
     return html(
@@ -523,7 +511,7 @@ export async function handle(
   const who = await cookieOwner(have, env);
   const link = await fromLink(request, env, url, who);
   if (link) return link;
-  if (who) return privately(await serve(request, env, who), path);
+  if (who) return privately(await serve(request, env, who));
 
   if (isPage(request, path)) {
     record(request, env.VISITS, {

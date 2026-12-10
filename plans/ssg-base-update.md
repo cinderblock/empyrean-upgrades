@@ -2,7 +2,7 @@
 
 ## Goal
 
-Merge cinderblock/ssg-base master `c1faa1f` into this site, adopting what fits
+Merge cinderblock/ssg-base master `c1faa1f`, then `18c40d7`, into this site, adopting what fits
 and skipping or adapting what clashes with the site's own setup (the password
 Worker, the explicit prerender list, CRLF, its CI and its hosting). Asked for by
 Cameron on 2026-12-10 (via the ssg-base fan-out thread).
@@ -14,7 +14,8 @@ Cameron on 2026-12-10 (via the ssg-base fan-out thread).
 - Template: remote `template`; the site last merged it at `c4a7a08`
   (`14a45e3`, "Merge ssg-base: the site starts from cinderblock/ssg-base").
   This update is a real `git merge template/master`, so the next one starts
-  from `c1faa1f`.
+  from `18c40d7` (merged from the local ssg-base checkout before it was
+  pushed; same commit once it is).
 - Template plans read: `plans/template-modernization.md`,
   `plans/image-optimisation.md`, `plans/workers-static-assets.md` in the
   ssg-base checkout (not copied here: they are the template's).
@@ -104,10 +105,15 @@ Each template change, and what this site does with it.
 - **`public/_headers`**: _adapt._ The site writes `_headers` from
   `worker/headers.ts` (one list for the Worker and the assets). The
   template's extra headers (HSTS, Permissions-Policy, COOP, CSP `base-uri` /
-  `object-src`) go there. The immutable `/assets/*` caching goes in `_headers`
-  and in the Worker itself (lock off; only for a found asset), since with
-  `run_worker_first` every response is the Worker's. The locked path already
-  cached assets privately.
+  `object-src`) go there.
+- **Immutable `/assets/*` caching**: adopted from `c1faa1f`, then _dropped_
+  with ssg-base `18c40d7`: a `_headers` rule lands on a missing asset's 404
+  too, and right after a deploy a page can ask for an asset that isn't served
+  everywhere yet, so the browser would keep that 404 for a year. Assets now
+  revalidate (`max-age=0, must-revalidate` + ETag, a 304). The locked path
+  had the same problem from before this update (`private, max-age=31536000,
+  immutable` on any `/assets/` path, 404s included); it is now `private,
+  no-cache` like every locked response.
 - **`bun run preview` = `wrangler dev`**: _adopt._ The old `preview:worker`
   becomes `preview` (with the Worker and lock, port in `wrangler.jsonc`), and
   the vite static server the browser tests use becomes `preview:static`.
@@ -146,7 +152,9 @@ Each template change, and what this site does with it.
        (112 pass, 2 skipped as before: chromium, firefox, webkit, hosting).
 4. [x] Vite's native-config-loader warning (extensionless imports): own
        commit.
-5. [ ] **Current:** ask before pushing (`master` deploys).
+5. [x] Merge ssg-base `18c40d7`: no immutable asset caching (`_headers`, the
+       Worker open and locked), its revalidation `hosting` test; checks rerun.
+6. [ ] **Current:** ask before pushing (`master` deploys).
 
 ## Findings / gotchas
 

@@ -24,8 +24,14 @@ export const SAFETY_HEADERS: Record<string, string> = {
   ...(INDEXABLE ? {} : { "X-Robots-Tag": "noindex, nofollow" }),
 };
 
-/** `/assets/*`: Vite names these files by content hash, so they never change. */
-export const ASSET_CACHE = "public, max-age=31536000, immutable";
+/*
+ * No year-long immutable Cache-Control for /assets/, even though Vite names
+ * those files by content hash: it would land on the 404 for a missing file
+ * too. Right after a deploy, a fresh page can ask for a new asset before it's
+ * served everywhere, and the browser would keep that 404 for a year. The
+ * default (max-age=0, must-revalidate, plus an ETag) costs a 304 per asset per
+ * visit. (From ssg-base 18c40d7.)
+ */
 
 /** robots.txt while the site is unlisted: crawl nothing. */
 export const UNLISTED_ROBOTS = `User-agent: *

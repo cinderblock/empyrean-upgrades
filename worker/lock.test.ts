@@ -8,7 +8,6 @@ import {
   patternCookie,
   type Env,
 } from "./lock";
-import { ASSET_CACHE } from "./headers";
 import { BLOBS, type Dataset, VIEW_PATH } from "./visits";
 
 const PASSWORD = "ring of light";
@@ -72,20 +71,14 @@ describe("lock off", () => {
     expect(await res.text()).toBe("asset /budget/");
   });
 
-  test("caches hashed assets for good, but not a miss", async () => {
-    const open = env({ SITE_LOCK: "off" });
-    const hit = await worker.fetch(get("/assets/app-1a2b3c.js"), open);
-    expect(hit.headers.get("cache-control")).toBe(ASSET_CACHE);
-    const missing = {
-      fetch: async () => new Response("not found", { status: 404 }),
-    };
-    const miss = await worker.fetch(
-      get("/assets/gone.js"),
-      env({ SITE_LOCK: "off", ASSETS: missing }),
+  test("leaves the assets' own caching alone", async () => {
+    const res = await worker.fetch(
+      get("/assets/app-1a2b3c.js"),
+      env({ SITE_LOCK: "off" }),
     );
-    expect(miss.headers.get("cache-control")).not.toBe(ASSET_CACHE);
-    const page = await worker.fetch(get("/"), open);
-    expect(page.headers.get("cache-control")).not.toBe(ASSET_CACHE);
+    expect(res.headers.get("cache-control")).toBe(
+      "public, max-age=0, must-revalidate",
+    );
   });
 });
 
@@ -138,6 +131,12 @@ describe("lock on", () => {
     );
     expect(await res.text()).toBe("asset /");
     expect(res.headers.get("cache-control")).toBe("private, no-cache");
+    // Assets revalidate too: an immutable 404 would stick (headers.ts).
+    const asset = await worker.fetch(
+      get("/assets/app-1a2b3c.js", { cookie: `${COOKIE}=${token}` }),
+      env(),
+    );
+    expect(asset.headers.get("cache-control")).toBe("private, no-cache");
   });
 
   test("a cookie for an old password does not", async () => {

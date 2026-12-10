@@ -8,22 +8,13 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  ASSET_CACHE,
-  INDEXABLE,
-  SAFETY_HEADERS,
-  UNLISTED_ROBOTS,
-} from "../worker/headers";
+import { INDEXABLE, SAFETY_HEADERS, UNLISTED_ROBOTS } from "../worker/headers";
 
 const OUT = fileURLToPath(new URL("../build/client", import.meta.url));
 
 const headers = [
   "/*",
   ...Object.entries(SAFETY_HEADERS).map(([k, v]) => `  ${k}: ${v}`),
-  "",
-  // Vite names these files by content hash, so they never change.
-  "/assets/*",
-  `  Cache-Control: ${ASSET_CACHE}`,
   "",
 ].join("\n");
 await writeFile(join(OUT, "_headers"), headers, "utf8");
