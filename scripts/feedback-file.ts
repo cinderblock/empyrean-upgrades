@@ -6,7 +6,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { arrayStore, type Feedback, type Store } from "../worker/feedback";
+import { arrayStore, type Feedback, type Store } from "../worker/feedback.ts";
 
 export const LOCAL_FILE = ".feedback/dev.jsonl";
 

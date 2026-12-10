@@ -4,13 +4,13 @@ import { join, resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { defineConfig, type Plugin } from "vite";
 import { imagetools } from "vite-imagetools";
-import { fileStore } from "./scripts/feedback-file";
+import { fileStore } from "./scripts/feedback-file.ts";
 import {
   FEEDBACK_PATH,
   handleFeedback,
   memoryStore,
   type Store,
-} from "./worker/feedback";
+} from "./worker/feedback.ts";
 
 // Widths built for an image imported with `?picture`. Widths larger than the
 // source are clamped to it, so a small image yields fewer files.

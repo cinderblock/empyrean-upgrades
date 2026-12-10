@@ -162,7 +162,18 @@ Each template change, and what this site does with it.
   server binary is "2026-10-26"`. wrangler 4.172 runs it.
 - oxfmt 0.57 → 0.82 reformatted nothing.
 - Vite 8.4 warns that `vite.config.ts` imports without extensions won't work
-  with `configLoader: 'native'` (a future default).
+  with `configLoader: 'native'` (a future default). Fixed with `.ts`
+  extensions there and in `scripts/feedback-file.ts`
+  (`allowImportingTsExtensions`).
+- Compatibility flags that turn on between 2026-10-01 and 2026-12-09
+  (developers.cloudflare.com/workers/configuration/compatibility-flags):
+  `temporal`, `wasm_source_url_support`, `udp_ingress`,
+  `nodejs_process_version_24`, `python_shared_standard_library`,
+  `cache_option_preserves_cache_control`, `new_module_registry`,
+  `pipe_to_backward_propagation`, `enable_request_signal`. The only ones that
+  touch this Worker are `new_module_registry` (stricter imports; the Worker
+  loads and serves under it in the `hosting` tests) and
+  `enable_request_signal` (harmless). It doesn't use `pipeTo` or `require`.
 
 ## Open questions
 
