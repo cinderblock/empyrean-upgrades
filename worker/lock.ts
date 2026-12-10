@@ -25,7 +25,12 @@
 
 import { FEEDBACK_PATH, handleFeedback, type Store } from "./feedback";
 import { type DurableObjectNamespace, durableStore } from "./feedback-store";
-import { INDEXABLE, SAFETY_HEADERS, UNLISTED_ROBOTS } from "./headers";
+import {
+  ASSET_CACHE,
+  INDEXABLE,
+  SAFETY_HEADERS,
+  UNLISTED_ROBOTS,
+} from "./headers";
 import { type Dataset, VIEW_PATH, type Visit, isPage, record } from "./visits";
 
 /** The subset of the Workers runtime this file uses. */
@@ -494,7 +499,14 @@ export async function handle(
   if (env.SITE_LOCK !== "on") {
     const who = await cookieOwner(readCookie(request, COOKIE), env);
     const link = await fromLink(request, env, url, who);
-    return link ?? withHeaders(await serve(request, env, who));
+    if (link) return link;
+    const response = await serve(request, env, who);
+    // Hashed file names: an asset never changes, so caches keep it.
+    const immutable: Record<string, string> =
+      path.startsWith("/assets/") && response.ok
+        ? { "cache-control": ASSET_CACHE }
+        : {};
+    return withHeaders(response, immutable);
   }
   if (!env.SITE_PASSWORD) {
     return html(

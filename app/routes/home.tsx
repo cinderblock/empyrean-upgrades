@@ -1,4 +1,5 @@
-import { Link, type MetaFunction } from "react-router";
+import { Link } from "react-router";
+import type { Route } from "./+types/home";
 import Donut from "../components/Donut";
 import GateDemo from "../components/GateDemo";
 import { Mark, Reviewable } from "../components/Mark";
@@ -25,7 +26,7 @@ import {
 import { GATE, SITE } from "../content/site";
 import { pageMeta } from "../meta";
 
-export const meta: MetaFunction = () =>
+export const meta: Route.MetaFunction = () =>
   pageMeta(
     "Empyrean Gate V2",
     "The plans, and the budget, for version 2 of the Empyrean Gate: weatherproof power, a ring network, a real GPU, and room to grow.",

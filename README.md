@@ -53,16 +53,44 @@ bun install
 bun run dev
 ```
 
-| Script                   | Description                                                    |
-| ------------------------ | -------------------------------------------------------------- |
-| `bun run dev`            | Dev server on :5173                                            |
-| `bun run build`          | Prerender to `build/client`, then 404.html, `_headers`, robots |
-| `bun run preview`        | Serve the built site on :4181 (no Worker, so no password)      |
-| `bun run preview:worker` | Build, then run it under the real Worker on :8788              |
-| `bun run test`           | Playwright, against a fresh build (not the dev server)         |
-| `bun run test:unit`      | Bun unit tests: the budget arithmetic, the Worker              |
-| `bun run typecheck`      | `react-router typegen && tsc`                                  |
-| `bun run fmt`            | Format with oxfmt (CRLF, see `.gitattributes`)                 |
+| Script                   | Description                                                        |
+| ------------------------ | ------------------------------------------------------------------ |
+| `bun run dev`            | Dev server on :5173                                                |
+| `bun run build`          | Prerender to `build/client`, write `_headers` and robots, check it |
+| `bun run preview`        | Serve the build under the real Worker (`wrangler dev`) on :4182    |
+| `bun run preview:static` | Serve the build on :4181 without the Worker (so no password)       |
+| `bun run test`           | Playwright, against a fresh build (not the dev server)             |
+| `bun run test:unit`      | Bun unit tests: the budget arithmetic, the Worker                  |
+| `bun run typecheck`      | `react-router typegen && tsc`                                      |
+| `bun run fmt`            | Format with oxfmt (CRLF, see `.gitattributes`)                     |
+
+`bun run build` fails (`scripts/check-build.ts`) unless `404.html` is the
+not-found page, which Cloudflare serves with a 404 status for unknown paths,
+and every image is optimised (below). The Playwright suite runs the browser
+tests against `preview:static`, and the `hosting` project (status codes,
+headers, caching) against `preview` with the lock off.
+
+### Images
+
+The site has no photos yet. When it gets one, it lives in `app/`, not
+`public/`, and is shown with `<Picture>`, imported with `?picture`:
+
+```tsx
+import { Picture } from "~/components/Picture";
+import photo from "~/images/gate-at-night.jpg?picture";
+
+<Picture src={photo} alt="The Gate at night" />;
+```
+
+The build converts it with
+[vite-imagetools](https://github.com/JonasKruckenberg/imagetools) to AVIF,
+WebP, and a fallback at widths up to 2560 px (never wider than the source),
+with hashed names in `/assets/`, and `<Picture>` reserves its space with
+`width` and `height` and loads it lazily (`priority` for the one big image
+above the fold). `bun run build` fails on an `<img>` without `width` and
+`height`, or a raster image that isn't a `<Picture>` of a `?picture` import.
+SVGs can be plain `<img>`s, with `width` and `height`. The preset is in
+`vite.config.ts`; ssg-base's README has the details.
 
 ### Pages
 
@@ -124,7 +152,7 @@ buttons (Looks right, Not sure, Wrong…, Comment…).
   remembers it; `?review=on` brings them back. They never print.
 - **Storage**: a SQLite Durable Object in the Worker (`FEEDBACK`,
   `worker/feedback-store.ts`), created by the deploy. `bun run dev` keeps
-  feedback in `.feedback/dev.jsonl`; the preview server, in memory.
+  feedback in `.feedback/dev.jsonl`; `preview:static`, in memory.
 
 Reading it and closing the loop (agents):
 
@@ -185,7 +213,7 @@ To try the lock locally:
 
 ```sh
 echo SITE_PASSWORD=test > .dev.vars
-bun run preview:worker      # http://localhost:8788
+bun run build && bun run preview      # http://localhost:4182
 ```
 
 ### Visits

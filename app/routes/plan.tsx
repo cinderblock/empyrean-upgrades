@@ -1,4 +1,5 @@
-import { Link, useParams, type MetaFunction } from "react-router";
+import { Link, useParams } from "react-router";
+import type { Route } from "./+types/plan";
 import LineItems from "../components/LineItems";
 import { Mark, Reviewable } from "../components/Mark";
 import RingDiagram from "../components/RingDiagram";
@@ -28,7 +29,7 @@ function isCategory(id: string | undefined): id is CategoryId {
   return CATEGORY_IDS.includes(id as CategoryId);
 }
 
-export const meta: MetaFunction = ({ params }) => {
+export const meta: Route.MetaFunction = ({ params }) => {
   if (!isCategory(params.id)) return pageMeta("Not found", "No such plan.");
   const c = CATEGORIES[params.id];
   return pageMeta(`${c.name}: Empyrean Gate V2`, `${c.headline}. ${c.v2}`);

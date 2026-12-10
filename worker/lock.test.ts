@@ -8,6 +8,7 @@ import {
   patternCookie,
   type Env,
 } from "./lock";
+import { ASSET_CACHE } from "./headers";
 import { BLOBS, type Dataset, VIEW_PATH } from "./visits";
 
 const PASSWORD = "ring of light";
@@ -69,6 +70,22 @@ describe("lock off", () => {
       env({ SITE_LOCK: "off", SITE_PASSWORD: undefined }),
     );
     expect(await res.text()).toBe("asset /budget/");
+  });
+
+  test("caches hashed assets for good, but not a miss", async () => {
+    const open = env({ SITE_LOCK: "off" });
+    const hit = await worker.fetch(get("/assets/app-1a2b3c.js"), open);
+    expect(hit.headers.get("cache-control")).toBe(ASSET_CACHE);
+    const missing = {
+      fetch: async () => new Response("not found", { status: 404 }),
+    };
+    const miss = await worker.fetch(
+      get("/assets/gone.js"),
+      env({ SITE_LOCK: "off", ASSETS: missing }),
+    );
+    expect(miss.headers.get("cache-control")).not.toBe(ASSET_CACHE);
+    const page = await worker.fetch(get("/"), open);
+    expect(page.headers.get("cache-control")).not.toBe(ASSET_CACHE);
   });
 });
 

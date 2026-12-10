@@ -104,6 +104,14 @@ html {
   }
 }
 
+/* Scale images down to fit, keeping the aspect ratio their width and height
+   attributes give (which reserve their space before they load). */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;

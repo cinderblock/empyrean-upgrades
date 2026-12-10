@@ -1,8 +1,9 @@
-import { Link, type MetaFunction } from "react-router";
+import { Link } from "react-router";
+import type { Route } from "./+types/404";
 import Shell from "../components/Shell";
 import { pageMeta } from "../meta";
 
-export const meta: MetaFunction = () =>
+export const meta: Route.MetaFunction = () =>
   pageMeta("Not found: Empyrean Gate V2", "There's no page here.");
 
 export default function NotFound() {

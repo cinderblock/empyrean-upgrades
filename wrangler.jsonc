@@ -6,7 +6,7 @@
   // this worker and attaches v2.empyreangate.org; the name here must match.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "empyreangate-v2",
-  "compatibility_date": "2026-10-01",
+  "compatibility_date": "2026-12-09",
   "main": "./worker/index.ts",
   "assets": {
     "directory": "./build/client",
@@ -65,4 +65,7 @@
   "observability": {
     "enabled": true,
   },
+  // `bun run preview`: the built site under this Worker, as deployed.
+  // Wrangler's default port, 8787, is often taken.
+  "dev": { "ip": "0.0.0.0", "port": 4182 },
 }

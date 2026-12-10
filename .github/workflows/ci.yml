@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -35,16 +35,26 @@ jobs:
       - name: Unit tests
         run: bun run test:unit
 
+      # Also checks that build/client/404.html is the not-found page and that
+      # every image is optimised (scripts/check-build.ts).
       - name: Build
         run: bun run build
 
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium
 
-      # Playwright builds and previews the site itself, so this exercises the
-      # deployed artifact rather than the dev server.
+      # Playwright builds the site itself and serves it twice: statically for
+      # the browser tests, and under the Worker (wrangler dev) for "hosting".
       - name: Run tests
-        run: bun run test --project=chromium
+        run: bun run test --project=chromium --project=hosting
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
 
 # Deploy is deliberately absent. Cloudflare Workers Builds watches this repo and
 # builds + deploys pushes itself; GitHub never holds a Cloudflare credential.

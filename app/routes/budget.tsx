@@ -1,4 +1,5 @@
-import { Link, type MetaFunction } from "react-router";
+import { Link } from "react-router";
+import type { Route } from "./+types/budget";
 import LineItems from "../components/LineItems";
 import { Mark, Reviewable } from "../components/Mark";
 import Shell from "../components/Shell";
@@ -19,7 +20,7 @@ import { CATEGORIES, CATEGORY_IDS } from "../content/categories";
 import { SITE } from "../content/site";
 import { pageMeta } from "../meta";
 
-export const meta: MetaFunction = () =>
+export const meta: Route.MetaFunction = () =>
   pageMeta(
     "Budget: Empyrean Gate V2",
     "Every line item in the Empyrean Gate V2 budget, with quantities, prices, sources and how sure we are of each.",
